@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Shot Rock · V9</title>
+<style>
+  :root{--bg:#0a0d18;--panel:#0f1626;--panel2:#16203c;--ink:#fff;--muted:#8da2c4;--line:#1b2942;--gold:#ffd23d;--blue:#2b6fff;--warn:#ffb02e;--ok:#3fe06a;--btn:#16203c;--btnline:#25304a;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg)}
+  body{color:var(--ink);font-family:'Arial Narrow',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:15px}
+  header{padding:12px 16px;border-bottom:2px solid var(--gold);background:linear-gradient(90deg,#13204a,#0a0d18);position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+  header::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);flex:none}
+  h1{font-size:14px;white-space:nowrap;margin:0;letter-spacing:1px;text-transform:uppercase;font-weight:800}
+  .bar{display:flex;flex-direction:column;gap:6px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .barRow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .barRow.util button{font-size:12px;padding:9px 11px;background:#0f1626;color:#8da2c4;border-color:#1d2942}
+  .seg{display:inline-flex;border:1px solid var(--btnline);border-radius:7px;overflow:hidden}
+  .seg button{border:0;border-right:1px solid var(--btnline);border-radius:0}
+  .seg button:last-child{border-right:0}
+  button,label.file{border:1px solid var(--btnline);background:var(--btn);color:#cdd9e5;padding:11px 13px;border-radius:7px;font-weight:800;font-size:13px;cursor:pointer;line-height:1;text-transform:uppercase;letter-spacing:.5px;font-family:inherit}
+  label.file.big{display:block;width:100%;text-align:center;font-size:20px;padding:22px 14px;border-radius:12px}
+  .logrow button,.logrow .flag{padding:16px 16px;font-size:15px}
+  label.file{background:var(--blue);border-color:var(--blue);color:#fff}
+  button:active{transform:translateY(1px)}
+  button.active{background:#10351f;border-color:#1f7a44;color:#7bf0a6}
+  button.on{background:#2c2410;border-color:var(--gold);color:#ffe6a0}
+  .danger{background:#3a1717 !important;border-color:#5a2222 !important;color:#ff8a8a !important}
+  input[type=file]{display:none}
+  .info{padding:11px 16px;color:var(--muted);font-size:13.5px;line-height:1.4;border-bottom:1px solid var(--line);background:#0d141c}
+  .info b{color:var(--ink)}
+  .info.warn{color:#ffd9a0}
+  .wrap{padding:10px}
+  .canvasWrap{width:100%;max-height:48vh;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#05080b;position:relative;touch-action:none}
+  canvas{display:block;position:absolute;left:0;top:0;transform-origin:0 0;touch-action:none}
+  .zoomHint{position:absolute;right:10px;bottom:10px;background:rgba(10,16,22,.82);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11.5px;color:var(--muted);pointer-events:none}
+  .busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,11,.55);font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
+  .results{padding:0 16px 28px}
+  .verdict{font-size:27px;margin:16px 2px 4px;font-weight:900;line-height:1.1;text-transform:uppercase;font-style:italic;letter-spacing:.5px}
+  .verdict .who{color:var(--gold)}
+  .verdict .who.Red{color:#ff4a3d}.verdict .who.Yellow{color:#ffd23d}.verdict .who.Blue{color:#5a9bff}.verdict .who.Green{color:#3fe06a}
+  .verdict.tooclose{color:var(--warn)}
+  .verdictsub{font-size:13px;color:var(--muted);margin:0 2px 10px;font-family:system-ui}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px;margin-top:6px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:#cfe1f5;background:var(--panel2);font-size:12.5px}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;border:1px solid #405267;border-radius:999px;padding:2px 9px;font-weight:650;font-size:12.5px}
+  .pill.Red{border-color:#7c3636;background:#3a1b1b;color:#ff9b9b}
+  .pill.Yellow{border-color:#7c6f2f;background:#33300f;color:#ffe98a}
+  .pill.Blue{border-color:#2f4f7c;background:#10203a;color:#a8ccff}
+  .pill.Green{border-color:#2f7c45;background:#0f3319;color:#9ff0b5}
+  .small{font-size:12px;color:var(--muted)}
+  .conf{white-space:nowrap}
+  .confbar{display:inline-block;height:6px;border-radius:3px;background:#2a3744;width:42px;vertical-align:middle;margin-right:7px;overflow:hidden}
+  .confbar>i{display:block;height:100%}
+  .logrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .logrow .spacer{flex:1}
+  .glabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;width:100%;margin:2px 0 -2px}
+  .flag.on{background:#143a23;border-color:var(--ok);color:#bdf6cf}
+  .flag.err.on{background:#3a2210;border-color:var(--warn);color:#ffd9a0}
+  .pinbadge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid #2a6b46;color:#7ee3a6;margin-left:6px;vertical-align:middle;font-style:normal;text-transform:none;letter-spacing:0}
+  .pinbadge.manual{border-color:#7a5a2a;color:#ffce82}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14202c;border:1px solid var(--btnline);color:var(--ink);padding:11px 16px;border-radius:11px;font-size:13.5px;z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center}
+  .toast.show{opacity:1}
+  [hidden]{display:none!important}
+  header .tabs{margin-left:auto;display:flex;gap:6px}
+  header .tabs button{padding:8px 9px;font-size:12px;white-space:nowrap}
+  #logView{padding:12px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+  #logView .big{width:100%;padding:16px;font-size:15px}
+  .logList{display:flex;flex-direction:column;gap:10px}
+  #scorePanel{padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+  .sp{margin-top:12px;border:1px solid var(--gold);border-radius:12px;background:#17150c;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+  .spHead{font-size:18px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+  .spHead b{color:var(--gold)}
+  .spRow,.spBtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .flags{margin:0;padding-left:18px;color:#ffd9a0;font-size:13px;line-height:1.4;font-family:system-ui}
+  .tbtn{display:inline-flex;align-items:center;gap:7px;text-transform:none}
+  .tbtn.sel{background:#2c2410;border-color:var(--gold);color:#ffe6a0}
+  .pts{font-size:24px;font-weight:900;min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+  button.primary{background:var(--gold);border-color:var(--gold);color:#1a1405}
+  button:disabled{opacity:.4}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.35)}
+  .dot.Red{background:#d8332a}.dot.Yellow{background:#f2c81d}.dot.Blue{background:#2f6fe0}.dot.Green{background:#2fae4e}
+  #gameView{padding:12px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .card h2{margin:0;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:#cfe1f5}
+  .formRow{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center}
+  .formRow label{font-size:13px;color:var(--muted)}
+  input,select{font:inherit;font-size:16px;background:#0b111e;color:var(--ink);border:1px solid var(--btnline);border-radius:7px;padding:9px 10px;min-width:0}
+  .scoreLine{display:flex;flex-direction:column;gap:4px}
+  .scoreLine .team{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;min-width:0}
+  .scoreLine .team b{margin-left:auto;font-size:34px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+  .seg2{display:inline-flex;border:1px solid var(--btnline);border-radius:7px;overflow:hidden;align-self:flex-start}
+  .seg2 button{border:0;border-radius:0}
+  .boardWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.board{width:auto;min-width:100%;font-variant-numeric:tabular-nums;font-size:15px;margin:0}
+  table.board th,table.board td{text-align:center;padding:8px 4px;border-left:1px solid var(--line);position:relative;min-width:24px}
+  table.board td.tn{text-align:left;white-space:nowrap;border-left:0;display:flex;align-items:center;gap:7px;max-width:92px;overflow:hidden;text-overflow:ellipsis}
+  table.board td.sc{color:var(--gold);font-weight:900}
+  table.board .tot{font-weight:900;background:var(--panel2)}
+  table.board.club tr.nums td{background:var(--panel2);color:var(--muted);font-size:12px}
+  table.board.club td.end{background:#2c2410;color:var(--gold);font-weight:900}
+  i.ham{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);position:absolute;top:5px;right:4px}
+  .legend{display:flex;align-items:center;gap:6px}.legend i.ham{position:static}
+  .ends{display:flex;flex-direction:column;gap:10px}
+  .endCard{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:start}
+  .endCard img,.noimg{width:120px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;max-width:100%}
+  .noimg{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;cursor:default}
+  .endInfo{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .linkish{background:none;border:0;padding:4px 0;color:#9cc6ff;text-transform:none;letter-spacing:0;font-size:13px;text-align:left;align-self:flex-start}
+  .pastRow{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:6px}
+  #viewer{position:fixed;inset:0;background:rgba(3,5,10,.92);z-index:40;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+  .vbox{max-width:900px;width:100%;display:flex;flex-direction:column;gap:8px}
+  .vbox img{width:100%;border-radius:10px}
+  .vhead{display:flex;align-items:center;gap:10px}.vhead button{margin-left:auto}
+</style>
+</head>
+<body>
+<header><h1>Shot Rock · V9</h1><nav class="tabs"><button id="tabMeasure" class="active">Measure</button><button id="tabGame">Game</button><button id="tabLog">Log</button></nav></header>
+<section id="measureView">
+<div class="bar">
+  <label class="file big">＋ Add Photo<input id="file" type="file" accept="image/*"></label>
+  <div class="barRow">
+        <div class="seg">
+      <button id="modeStone" class="active">Stones</button>
+      <button id="modePin">Pin</button>
+      <button id="modeRing">Ring</button>
+    </div>
+    <button id="ringFit" style="display:none">Fit ring (0)</button>
+  </div>
+  <div class="barRow util">
+    <button id="showRings" class="on">Rings</button>
+    <button id="undo">Undo</button>
+    <button id="clear" class="danger">Clear stones</button>
+    <button id="debug">Debug</button>
+  </div>
+</div>
+<div class="info" id="status">Take or load a photo of the house to begin.</div>
+<div class="wrap"><div class="canvasWrap" id="canvasWrap"><canvas id="cv"></canvas><div class="zoomHint">drag = scroll · pinch = zoom · double-tap = add/remove</div><div class="busy" id="busy">Reading the house…</div></div></div>
+<div id="scorePanel" hidden></div>
+<div class="results" id="results"></div>
+</section>
+<section id="gameView" hidden></section>
+<section id="logView" hidden></section>
+<div id="viewer" hidden></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ============================================================
+   Shot Rock V7 engine — pure JS, no libraries.
+   1) Classify pixels (ring paint / ice / stone) with per-photo white balance.
+   2) Paint-to-ice edges -> ellipse arcs (RANSAC) -> concentric house hypotheses
+      using the known ring radii (button 6", 4ft 24", 8ft 48", 12ft 72").
+   3) Projective (homography) fit of the whole house to every visible arc,
+      so a partial house is completed and measurements are true top-down inches.
+   4) Tee line + center line found in top-down space refine the pin.
+   5) Stones found by shape: known size + camera tilt from the house fit.
+   ============================================================ */
+(function(root){
+'use strict';
+const RING_IN=[6,24,48,72];
+const STONE_R=5.75;            // 29.2 cm diameter
+const ASSIGN=[ {r:[6,24],b:[48,72]}, {r:[48,72],b:[6,24]} ];
+
+/* ---------------- small linear algebra ---------------- */
+function inv3(m){const a=m[0][0],b=m[0][1],c=m[0][2],d=m[1][0],e=m[1][1],f=m[1][2],g=m[2][0],h=m[2][1],i=m[2][2];
+  const A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C;if(!isFinite(det)||Math.abs(det)<1e-18)return null;const id=1/det;
+  return [[A*id,(c*h-b*i)*id,(b*f-c*e)*id],[B*id,(a*i-c*g)*id,(c*d-a*f)*id],[C*id,(b*g-a*h)*id,(a*e-b*d)*id]];}
+function mul3(A,B){const R=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)for(let j=0;j<3;j++){let s=0;for(let k=0;k<3;k++)s+=A[i][k]*B[k][j];R[i][j]=s;}return R;}
+function apply(H,x,y){const w=H[2][0]*x+H[2][1]*y+H[2][2];return {x:(H[0][0]*x+H[0][1]*y+H[0][2])/w,y:(H[1][0]*x+H[1][1]*y+H[1][2])/w,w};}
+function solveN(M,b){const n=b.length,a=M.map((r,i)=>[...r,b[i]]);
+  for(let i=0;i<n;i++){let mx=i;for(let r=i+1;r<n;r++)if(Math.abs(a[r][i])>Math.abs(a[mx][i]))mx=r;if(Math.abs(a[mx][i])<1e-14)return null;
+    [a[i],a[mx]]=[a[mx],a[i]];const dv=a[i][i];for(let c=i;c<=n;c++)a[i][c]/=dv;
+    for(let r=0;r<n;r++)if(r!==i){const f=a[r][i];if(f)for(let c=i;c<=n;c++)a[r][c]-=f*a[i][c];}}
+  return a.map(r=>r[n]);}
+function cubicRealRoots(c2,c1,c0){const a=c2,p=c1-a*a/3,q=2*a*a*a/27-a*c1/3+c0,disc=q*q/4+p*p*p/27,roots=[],shift=-a/3;
+  if(disc>1e-14){const s=Math.sqrt(disc);roots.push(Math.cbrt(-q/2+s)+Math.cbrt(-q/2-s)+shift);}
+  else if(disc<-1e-14){const rr=Math.sqrt(-p*p*p/27),phi=Math.acos(Math.max(-1,Math.min(1,-q/2/rr))),m=2*Math.cbrt(rr);
+    for(let k=0;k<3;k++)roots.push(m*Math.cos((phi+2*Math.PI*k)/3)+shift);}
+  else{const u=Math.cbrt(-q/2);roots.push(2*u+shift,-u+shift);}return roots;}
+function nullVec3(m){const A=m.map(r=>r.slice()),piv=[];let row=0;
+  for(let col=0;col<3&&row<3;col++){let mx=row;for(let r=row+1;r<3;r++)if(Math.abs(A[r][col])>Math.abs(A[mx][col]))mx=r;
+    if(Math.abs(A[mx][col])<1e-10)continue;[A[row],A[mx]]=[A[mx],A[row]];const dv=A[row][col];for(let c=0;c<3;c++)A[row][c]/=dv;
+    for(let r=0;r<3;r++)if(r!==row){const f=A[r][col];for(let c=0;c<3;c++)A[r][c]-=f*A[row][c];}piv.push(col);row++;}
+  const free=[0,1,2].find(c=>!piv.includes(c));if(free===undefined)return null;
+  const v=[0,0,0];v[free]=1;for(let r=0;r<piv.length;r++)v[piv[r]]=-A[r][free];return v;}
+function eigvecs3(M){const a=M[0][0],b=M[0][1],c=M[0][2],d=M[1][0],e=M[1][1],f=M[1][2],g=M[2][0],h=M[2][1],i=M[2][2];
+  const tr=a+e+i,ms=a*e+a*i+e*i-b*d-c*g-f*h,det=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);
+  const out=[];for(const l of cubicRealRoots(-tr,ms,-det)){const v=nullVec3([[a-l,b,c],[d,e-l,f],[g,h,i-l]]);if(v)out.push(v);}return out;}
+
+/* ---------------- ellipse fitting (Halir-Flusser direct LS) ---------------- */
+function fitConic(pts){
+  const n=pts.length;if(n<6)return null;let mx=0,my=0;for(const p of pts){mx+=p.x;my+=p.y;}mx/=n;my/=n;
+  let k=0;for(const p of pts)k+=(p.x-mx)**2+(p.y-my)**2;k=Math.sqrt(k/n)||1;
+  const S1=[[0,0,0],[0,0,0],[0,0,0]],S2=[[0,0,0],[0,0,0],[0,0,0]],S3=[[0,0,0],[0,0,0],[0,0,0]];
+  for(const p of pts){const x=(p.x-mx)/k,y=(p.y-my)/k,d1=[x*x,x*y,y*y],d2=[x,y,1];
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){S1[i][j]+=d1[i]*d1[j];S2[i][j]+=d1[i]*d2[j];S3[i][j]+=d2[i]*d2[j];}}
+  const S3i=inv3(S3);if(!S3i)return null;
+  const S2t=[[S2[0][0],S2[1][0],S2[2][0]],[S2[0][1],S2[1][1],S2[2][1]],[S2[0][2],S2[1][2],S2[2][2]]];
+  const T=mul3(S3i,S2t).map(r=>r.map(v=>-v));
+  const M=mul3(S2,T);for(let i=0;i<3;i++)for(let j=0;j<3;j++)M[i][j]+=S1[i][j];
+  const M2=[[M[2][0]/2,M[2][1]/2,M[2][2]/2],[-M[1][0],-M[1][1],-M[1][2]],[M[0][0]/2,M[0][1]/2,M[0][2]/2]];
+  let best=null;for(const v of eigvecs3(M2)){if(4*v[0]*v[2]-v[1]*v[1]>0){best=v;break;}}
+  if(!best)return null;const [a,b,c]=best;
+  const d=T[0][0]*a+T[0][1]*b+T[0][2]*c,e=T[1][0]*a+T[1][1]*b+T[1][2]*c,f=T[2][0]*a+T[2][1]*b+T[2][2]*c;
+  const k2=k*k;
+  return [a/k2,b/k2,c/k2,(-2*a*mx-b*my)/k2+d/k,(-b*mx-2*c*my)/k2+e/k,(a*mx*mx+b*mx*my+c*my*my)/k2-(d*mx+e*my)/k+f];
+}
+function conicGeom(C){let [A,B,Cc,D,E,F]=C;const det2=4*A*Cc-B*B;if(!(det2>0))return null;
+  const x0=(B*E-2*Cc*D)/det2,y0=(B*D-2*A*E)/det2;let F0=F+(D*x0+E*y0)/2;
+  if(F0>0){A=-A;B=-B;Cc=-Cc;F0=-F0;}
+  const s=Math.sqrt((A-Cc)**2+B*B),l1=(A+Cc-s)/2,l2=(A+Cc+s)/2;if(!(l1>0))return null;
+  const a=Math.sqrt(-F0/l1),b=Math.sqrt(-F0/l2);
+  let th;if(Math.abs(B)<1e-12)th=(A<Cc)?0:Math.PI/2;else th=Math.atan2(l1-A,B/2);
+  return {x:x0,y:y0,a,b,th};}
+function sampson(C,x,y){const [A,B,Cc,D,E,F]=C;const q=A*x*x+B*x*y+Cc*y*y+D*x+E*y+F,gx=2*A*x+B*y+D,gy=B*x+2*Cc*y+E;return Math.abs(q)/Math.max(1e-9,Math.hypot(gx,gy));}
+
+/* ---------------- image prep ---------------- */
+function boxBlur(src,W,H,r){ // float map, separable box
+  const tmp=new Float32Array(W*H),out=new Float32Array(W*H);
+  for(let y=0;y<H;y++){let s=0,c=0;const o=y*W;for(let x=-r;x<W;x++){if(x+r<W){s+=src[o+x+r];c++;}if(x-r-1>=0){s-=src[o+x-r-1];c--;}if(x>=0)tmp[o+x]=s/c;}}
+  for(let x=0;x<W;x++){let s=0,c=0;for(let y=-r;y<H;y++){if(y+r<H){s+=tmp[(y+r)*W+x];c++;}if(y-r-1>=0){s-=tmp[(y-r-1)*W+x];c--;}if(y>=0)out[y*W+x]=s/c;}}
+  return out;}
+function components(mask,W,H,conn8){const lab=new Int32Array(W*H),sizes=[0];let id=0;const st=new Int32Array(W*H);
+  for(let i=0;i<W*H;i++){if(!mask[i]||lab[i])continue;id++;let sp=0,sz=0;st[sp++]=i;lab[i]=id;
+    while(sp){const p=st[--sp];sz++;const x=p%W,y=(p/W)|0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(!conn8&&dx&&dy)continue;const xx=x+dx,yy=y+dy;
+        if(xx<0||yy<0||xx>=W||yy>=H)continue;const q=yy*W+xx;if(mask[q]&&!lab[q]){lab[q]=id;st[sp++]=q;}}}
+    sizes.push(sz);}
+  return {lab,sizes,count:id};}
+
+function prep(imgData){
+  const W=imgData.width,H=imgData.height,N=W*H,D=imgData.data;
+  const L=new Float32Array(N),A=new Float32Array(N),Y=new Float32Array(N);
+  for(let i=0,j=0;i<N;i++,j+=4){const r=D[j],g=D[j+1],b=D[j+2];L[i]=(r+g+b)/3;A[i]=r-g;Y[i]=(r+g)/2-b;}
+  // white balance from the bright (ice) pixels
+  const samp=[];for(let i=0;i<N;i+=7)samp.push(L[i]);samp.sort((a,b)=>a-b);
+  const Lt=samp[Math.floor(samp.length*0.7)];const as=[],ys=[],ls=[];
+  for(let i=0;i<N;i+=5)if(L[i]>=Lt){as.push(A[i]);ys.push(Y[i]);ls.push(L[i]);}
+  const med=v=>{v.sort((a,b)=>a-b);return v[Math.floor(v.length/2)]||0;};
+  const a0=med(as),y0=med(ys),iceL=Math.max(120,med(ls));
+  for(let i=0;i<N;i++){A[i]-=a0;Y[i]-=y0;}
+  const red=new Float32Array(N),blue=new Float32Array(N),stone=new Float32Array(N);
+  for(let i=0;i<N;i++){const l=L[i],a=A[i],y=Y[i],c=Math.hypot(a,y);
+    const dark=l<0.6*iceL;
+    if(dark||y>72||a<-40||c>140)stone[i]=1;
+    else if(a>20&&y>-35&&y<75&&l>0.6*iceL&&a>-y*0.3)red[i]=1;
+    else if(y<-18&&a<28&&l>0.5*iceL)blue[i]=1;}
+  const br=Math.max(1,Math.round(Math.max(W,H)/450));
+  const Rb=boxBlur(red,W,H,br),Bb=boxBlur(blue,W,H,br),Sb=boxBlur(stone,W,H,br);
+  const R=new Uint8Array(N),B=new Uint8Array(N),S=new Uint8Array(N);
+  for(let i=0;i<N;i++){R[i]=Rb[i]>0.5?1:0;B[i]=Bb[i]>0.5?1:0;S[i]=Sb[i]>0.5?1:0;}
+  // close small gaps (tee line / center line cut the paint into quadrants)
+  const cr=Math.max(2,Math.round(5*Math.max(W,H)/1000));
+  for(const M of [R,B]){const f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=M[i];const d=boxBlur(f,W,H,cr);
+    for(let i=0;i<N;i++)f[i]=d[i]>0.08?1:0;const e=boxBlur(f,W,H,cr);for(let i=0;i<N;i++)M[i]=(e[i]>0.92&&!S[i])||(M[i]&&!S[i])?1:0;}
+  const minArea=N*0.0012;
+  for(const M of [R,B]){const cc=components(M,W,H,false);for(let i=0;i<N;i++)if(M[i]&&cc.sizes[cc.lab[i]]<minArea)M[i]=0;}
+  return {W,H,N,D,L,A,Y,iceL,R,B,S,Sb,res:Math.max(W,H)/1000};
+}
+
+/* ---------------- edges: paint <-> ice only (not paint <-> stone) ---------------- */
+function edgePoints(P){
+  const {W,H,R,B,S}=P;const out=[];const g=2;
+  for(const [M,col] of [[R,0],[B,1]]){
+    for(let y=g;y<H-g;y++)for(let x=g;x<W-g;x++){const i=y*W+x;if(!M[i])continue;
+      let edge=false;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const j=i+dx+dy*W;if(!M[j]){const k=i+dx*g+dy*g*W;if(!S[k]&&!S[j]&&!(col===0?B[k]:R[k])){edge=true;break;}}}
+      if(edge)out.push({x,y,c:col});}
+  }
+  return out;}
+
+function chains(P,edges){const {W,H}=P;const m=new Uint8Array(W*H),idx=new Int32Array(W*H).fill(-1);
+  edges.forEach((e,i)=>{m[e.y*W+e.x]=1;idx[e.y*W+e.x]=i;});
+  const cc=components(m,W,H,true);const groups=new Map();
+  edges.forEach((e,i)=>{const l=cc.lab[e.y*W+e.x];if(!groups.has(l))groups.set(l,[]);groups.get(l).push(e);});
+  return [...groups.values()];}
+
+let _seed=12345;function rnd(){_seed=(_seed*1103515245+12345)&0x7fffffff;return _seed/0x7fffffff;}
+
+function ransacEllipse(pts,P){
+  if(pts.length<20)return null;const tol=Math.max(1.2,1.4*P.res);
+  const sub=pts.length>900?pts.filter((_,i)=>i%Math.ceil(pts.length/900)===0):pts;
+  let best=null,bestN=0;
+  for(let it=0;it<70;it++){const s=[];for(let k=0;k<6;k++)s.push(sub[(rnd()*sub.length)|0]);
+    const C=fitConic(s);if(!C)continue;const g=conicGeom(C);if(!g||g.b<4||g.b/g.a<0.15||g.a>4*Math.max(P.W,P.H))continue;
+    let n=0;for(const p of sub)if(sampson(C,p.x,p.y)<tol)n++;if(n>bestN){bestN=n;best=C;}}
+  if(!best)return null;
+  let inl=pts.filter(p=>sampson(best,p.x,p.y)<tol*1.5);if(inl.length<20)return null;
+  const C2=fitConic(inl)||best;const g=conicGeom(C2);if(!g)return null;inl=pts.filter(p=>sampson(C2,p.x,p.y)<tol*1.5);
+  // angular coverage
+  const bins=new Uint8Array(36);for(const p of inl){const a=Math.atan2(p.y-g.y,p.x-g.x);bins[Math.floor((a+Math.PI)/(2*Math.PI)*36)%36]=1;}
+  const cov=bins.reduce((s,v)=>s+v,0)/36;
+  if(cov<0.17)return null;
+  return {C:C2,g,n:inl.length,cov,c:pts[0].c};}
+
+/* ---------------- house model ---------------- */
+function GfromGeom(g,s){const c=Math.cos(g.th),sn=Math.sin(g.th),q=g.b/g.a;
+  return [[s*c,-s*q*sn,g.x],[s*sn,s*q*c,g.y],[0,0,1]];}
+function scaleAt(G,gx,gy){const p=apply(G,gx,gy),px=apply(G,gx+1,gy),py=apply(G,gx,gy+1);
+  const j00=px.x-p.x,j10=px.y-p.y,j01=py.x-p.x,j11=py.y-p.y;
+  const a=j00*j00+j10*j10,b=j00*j01+j10*j11,d=j01*j01+j11*j11,t=Math.sqrt(((a-d)/2)**2+b*b);
+  const smax=Math.sqrt((a+d)/2+t),smin=Math.sqrt(Math.max(0,(a+d)/2-t));return {smax,smin,p};}
+
+function colourAgree(P,G,asg){
+  // band-by-band layout check: inner colour band (24->button), 8ft white, outer colour band, just outside 12ft
+  const inner=asg===0?'r':'b',outer=asg===0?'b':'r';
+  const bands=[[9,21,inner],[28,44,'n'],[52,68,outer],[75,80,'n']];
+  const res=[];
+  for(const [r0,r1,kind] of bands){let ag=0,n=0;
+    for(let r=r0;r<=r1;r+=(r1-r0)/6){const na=Math.max(16,Math.round(r*1.2));
+      for(let k=0;k<na;k++){const t=k/na*2*Math.PI;const p=apply(G,r*Math.cos(t),r*Math.sin(t));if(p.w<=0)continue;
+        const x=p.x|0,y=p.y|0;if(x<0||y<0||x>=P.W||y>=P.H)continue;const i=y*P.W+x;if(P.S[i])continue;
+        n++;const isR=!!P.R[i],isB=!!P.B[i];if((kind==='r'&&isR&&!isB)||(kind==='b'&&isB&&!isR)||(kind==='n'&&!isR&&!isB))ag++;}}
+    if(n>=20)res.push(ag/n);}
+  return {ca:res.length?res.reduce((a,b)=>a+b,0)/res.length:0,bands:res};}
+
+function polarity(P,cd){ // fraction of points whose paint side faces away from the ellipse centre
+  const M=cd.c===0?P.R:P.B;let out=0,n=0;const d=Math.max(3,3*P.res);
+  for(let k=0;k<cd.pts.length;k+=Math.max(1,Math.floor(cd.pts.length/200))){const p=cd.pts[k];const vx=p.x-cd.g.x,vy=p.y-cd.g.y,L=Math.hypot(vx,vy)||1;
+    const xo=Math.round(p.x+vx/L*d),yo=Math.round(p.y+vy/L*d),xi=Math.round(p.x-vx/L*d),yi=Math.round(p.y-vy/L*d);
+    if(xo<0||yo<0||xo>=P.W||yo>=P.H||xi<0||yi<0||xi>=P.W||yi>=P.H)continue;
+    const mo=M[yo*P.W+xo],mi=M[yi*P.W+xi];if(mo===mi)continue;n++;if(mo)out++;}
+  return n?out/n:0.5;}
+
+function lmLabeled(P,G0,pts,iters,perspPrior){
+  // G = G0 * U(u); residual = (|ground| - label radius) in px-ish units
+  const s0=scaleAt(G0,0,0).smax;const tol=Math.max(2,2.2*P.res);
+  const build=u=>mul3(G0,[[1+u[0],u[1],u[2]],[u[3],1+u[4],u[5]],[u[6],u[7],1]]);
+  const Kp=5184*s0*perspPrior;
+  function resid(u){const G=build(u),Gi=inv3(G);if(!Gi)return null;const r=new Float64Array(pts.length+2);
+    for(let i=0;i<pts.length;i++){const e=pts[i];const g=apply(Gi,e.x,e.y);r[i]=g.w>0?(Math.hypot(g.x,g.y)-e.r)*s0:1e4;}
+    r[pts.length]=u[6]*Kp;r[pts.length+1]=u[7]*Kp;return r;}
+  const h=tol*1.0;const wgt=v=>{const a=Math.abs(v);return a<=h?1:h/a;};
+  const cost=r=>{let c=0;for(let i=0;i<r.length;i++){const a=Math.abs(r[i]);c+=a<=h?a*a:2*h*a-h*h;}return c;};
+  let u=[0,0,0,0,0,0,0,0];let cur=resid(u);if(!cur)return {G:G0,rms:99,n:0};let cc=cost(cur),lam=1e-3;
+  const eps=[1e-6,1e-6,1e-4,1e-6,1e-6,1e-4,1e-8,1e-8];
+  for(let it=0;it<iters;it++){const J=[];for(let j=0;j<8;j++){const u2=u.slice();u2[j]+=eps[j];J.push(resid(u2));}
+    const A=Array.from({length:8},()=>new Float64Array(8)),g=new Float64Array(8);
+    for(let i=0;i<cur.length;i++){const w=wgt(cur[i]);const row=new Float64Array(8);for(let j=0;j<8;j++)row[j]=(J[j][i]-cur[i])/eps[j];
+      for(let a=0;a<8;a++){g[a]+=w*row[a]*cur[i];for(let b=a;b<8;b++)A[a][b]+=w*row[a]*row[b];}}
+    for(let a=0;a<8;a++)for(let b=0;b<a;b++)A[a][b]=A[b][a];
+    let ok=false;for(let t=0;t<8;t++){const M=[];for(let a=0;a<8;a++){M.push(Array.from(A[a]));M[a][a]=A[a][a]*(1+lam)+1e-9;}
+      const d=solveN(M,Array.from(g,v=>-v));if(!d){lam*=10;continue;}const u2=u.map((v,j)=>v+d[j]);const r2=resid(u2);
+      if(r2){const c2=cost(r2);if(c2<cc){u=u2;cur=r2;cc=c2;lam=Math.max(1e-7,lam/4);ok=true;break;}}lam*=8;}
+    if(!ok)break;}
+  let n=0,ss=0;for(let i=0;i<pts.length;i++){if(Math.abs(cur[i])<tol*2){n++;ss+=cur[i]*cur[i];}}
+  return {G:build(u),rms:n?Math.sqrt(ss/n):99,n,frac:n/pts.length};}
+
+/* ---------------- tee line + center line (in top-down space) ---------------- */
+function ridgePoints(P){const {W,H,L,S,iceL}=P;const w=Math.max(3,Math.round(6*P.res));const out=[];
+  const dirs=[[1,0],[0,1],[1,1],[1,-1]];
+  for(let y=w;y<H-w;y+=1)for(let x=w;x<W-w;x+=1){const i=y*W+x;if(S[i])continue;const l=L[i];if(l<0.45*iceL)continue;
+    let best=0;for(const [dx,dy] of dirs){const a=L[i+dx*w+dy*w*W],b=L[i-dx*w-dy*w*W];const v=Math.min(a,b)-l;if(v>best)best=v;}
+    if(best>5)out.push({x,y,v:Math.min(best,40)});}
+  return out;}
+function findLines(P,G,ridges){
+  const Gi=inv3(G);const pts=[];
+  for(const r of ridges){const g=apply(Gi,r.x,r.y);if(g.w<=0)continue;const rho=Math.hypot(g.x,g.y);if(rho<7||rho>84)continue;pts.push({x:g.x,y:g.y,v:r.v});}
+  if(pts.length<50)return null;
+  const NA=360,TM=10,NT=Math.round(2*TM/0.25)+1;
+  const acc=new Float32Array(NA*NT);const cs=[],sn=[];for(let a=0;a<NA;a++){const t=a/NA*Math.PI;cs.push(Math.cos(t));sn.push(Math.sin(t));}
+  for(const p of pts){for(let a=0;a<NA;a++){const t=-p.x*sn[a]+p.y*cs[a];if(t<-TM||t>TM)continue;const ti=Math.round((t+TM)/0.25);acc[a*NT+ti]+=p.v;}}
+  function peak(excl){let bv=0,bi=-1;for(let a=0;a<NA;a++){if(excl&&excl(a))continue;for(let t=1;t<NT-1;t++){const v=acc[a*NT+t]+0.5*(acc[a*NT+t-1]+acc[a*NT+t+1]);if(v>bv){bv=v;bi=a*NT+t;}}}return bi<0?null:{a:Math.floor(bi/NT),t:(bi%NT)*0.25-TM,v:bv};}
+  const p1=peak(null);if(!p1)return null;
+  const p2=peak(a=>{let d=Math.abs(a-p1.a);d=Math.min(d,NA-d);return d<160||d>200;});
+  let bg=0;for(let i=0;i<acc.length;i++)bg+=acc[i];bg=bg/acc.length*2;
+  const ok=v=>v>Math.max(6*bg,300);
+  if(!p2||!ok(p1.v)||!ok(p2.v))return {lines:[p1,p2].filter(Boolean),pin:null};
+  const t1=p1.a/NA*Math.PI,t2=p2.a/NA*Math.PI;
+  const M=[[-Math.sin(t1),Math.cos(t1)],[-Math.sin(t2),Math.cos(t2)]],det=M[0][0]*M[1][1]-M[0][1]*M[1][0];if(Math.abs(det)<1e-6)return null;
+  const gx=(p1.t*M[1][1]-M[0][1]*p2.t)/det,gy=(M[0][0]*p2.t-p1.t*M[1][0])/det;
+  return {lines:[p1,p2],pin:{x:gx,y:gy},strength:Math.min(p1.v,p2.v)/(bg+1)};
+}
+
+function similar(a,b){return a.c===b.c&&Math.hypot(a.g.x-b.g.x,a.g.y-b.g.y)<0.1*Math.max(a.g.a,b.g.a)&&Math.abs(a.g.a-b.g.a)<0.1*Math.max(a.g.a,b.g.a);}
+
+
+function isButton(P,c){ // white hole enclosed by paint, not a glare spot
+  const M=c.c===0?P.R:P.B;let ring=0,rn=0,sat=0,inn=0;
+  for(let k=0;k<48;k++){const t=k/48*2*Math.PI,ct=Math.cos(t),st=Math.sin(t),ca=Math.cos(c.g.th),sa=Math.sin(c.g.th);
+    for(const f of [1.35,1.7]){const ex=c.g.a*f*ct,ey=c.g.b*f*st;const x=Math.round(c.g.x+ex*ca-ey*sa),y=Math.round(c.g.y+ex*sa+ey*ca);
+      if(x<0||y<0||x>=P.W||y>=P.H)continue;const i=y*P.W+x;if(P.S[i])continue;rn++;if(M[i])ring++;}
+    for(const f of [0.25,0.5,0.75]){const ex=c.g.a*f*ct,ey=c.g.b*f*st;const x=Math.round(c.g.x+ex*ca-ey*sa),y=Math.round(c.g.y+ex*sa+ey*ca);
+      if(x<0||y<0||x>=P.W||y>=P.H)continue;inn++;if(P.L[y*P.W+x]>Math.min(250,P.iceL*1.12))sat++;}}
+  return rn>20&&ring/rn>0.6&&inn>10&&sat/inn<0.35;}
+function buttonOnly(P,cands){
+  const bs=cands.filter(c=>c.pol>0.7&&c.cov>=0.45&&c.g.a>6&&isButton(P,c)).sort((a,b)=>b.g.a-a.g.a);
+  if(!bs.length)return null;const b=bs[0];let best=null;
+  for(let rb=3.5;rb<=8.01;rb+=0.5){const G=GfromGeom(b.g,b.g.a/rb);const st=autoStones(P,{G});const sc=st.reduce((s,x)=>s+x.score,0)+(st.length?0:-1);
+    if(!best||sc>best.sc+1e-9)best={rb,G,sc,n:st.length};}
+  const G=best.n?best.G:GfromGeom(b.g,b.g.a/5);const Gi=inv3(G);const s0=scaleAt(G,0,0).smax;
+  return {ok:true,G,Gi,asg:b.c===0?0:1,pin:{x:b.g.x,y:b.g.y},pinG:{x:0,y:0},method:'button',conf:best.n?0.45:0.3,sigmaIn:1.0,
+    rms:0,n:b.n,ca:0,lines:null,s0,scaleFrom:best.n?'stones':'nominal',buttonOnly:true,buttonR:best.n?best.rb:5};}
+
+/* ---------------- full house solve ---------------- */
+function solveHouse(P){
+  _seed=12345;
+  const edges=edgePoints(P);
+  if(edges.length<40)return {ok:false,reason:'no ring edges',edges};
+  const ch=chains(P,edges);
+  let cands=[];for(const c of ch){if(c.length<25)continue;const e=ransacEllipse(c,P);if(e){e.pts=c.filter(p=>sampson(e.C,p.x,p.y)<Math.max(2,2*P.res));cands.push(e);}}
+  // merge pieces of the same ring
+  cands.sort((a,b)=>b.n-a.n);const merged=[];
+  for(const c of cands){const m=merged.find(x=>similar(x,c));if(m){m.pts=m.pts.concat(c.pts);const C=fitConic(m.pts);const g=C&&conicGeom(C);if(g){m.C=C;m.g=g;}m.n=m.pts.length;}else merged.push(c);}
+  for(const m of merged){m.pol=polarity(P,m);
+    const bins=new Uint8Array(36);for(const p of m.pts){const a=Math.atan2(p.y-m.g.y,p.x-m.g.x);bins[Math.floor((a+Math.PI)/(2*Math.PI)*36)%36]=1;}m.cov=bins.reduce((s,v)=>s+v,0)/36;}
+  cands=merged.filter(m=>m.cov>=0.15&&(m.pol<0.3||m.pol>0.7));
+  if(!cands.length)return {ok:false,reason:'no ring arcs',edges,cands:merged};
+  // keep the concentric cluster around the strongest ring
+  cands.sort((a,b)=>b.n*b.cov-a.n*a.cov);const ref=cands[0];
+  cands=cands.filter(c=>Math.hypot(c.g.x-ref.g.x,c.g.y-ref.g.y)<0.6*Math.max(c.g.a,ref.g.a)+10);
+  const tries=[];
+  for(const asg of [0,1]){
+    const inner=asg===0?0:1;
+    const lab=[];
+    for(const c of cands){const outward=c.pol>0.5;let r;
+      if(c.c===inner)r=outward?'btn':24;else r=outward?48:72;lab.push({c,r});}
+    const used=lab.filter(l=>l.r!=='btn');if(!used.length)continue;
+    // drop labels that contradict size order (e.g. a "24" bigger than a "48")
+    const seed=used.slice().sort((a,b)=>b.c.n*b.c.cov-a.c.n*a.c.cov)[0];
+    const G0=GfromGeom(seed.c.g,seed.c.g.a/seed.r);
+    const pts=[];for(const l of used){const st=Math.max(1,Math.floor(l.c.pts.length/700));for(let i=0;i<l.c.pts.length;i+=st)pts.push({x:l.c.pts[i].x,y:l.c.pts[i].y,r:l.r});}
+    const nRings=new Set(used.map(l=>l.r)).size;
+    let fit=lmLabeled(P,G0,pts,25,nRings>=2?0.15:3);
+    const col=colourAgree(P,fit.G,asg);
+    const s0=scaleAt(fit.G,0,0).smax;
+    if(s0*STONE_R<5||s0*72>8*Math.max(P.W,P.H))continue;
+    tries.push({asg,G:fit.G,rms:fit.rms,frac:fit.frac,n:fit.n,ca:col.ca,bands:col.bands,nRings,lab,score:(fit.frac||0)*col.ca*col.ca*Math.min(1,fit.n/80)});
+  }
+  tries.sort((a,b)=>b.score-a.score);const best=tries[0];
+  const bestConf=best?Math.max(0,Math.min(1,((best.nRings>=2?best.ca:Math.max(best.ca,(best.bands[0]||0)*0.9))-0.55)/0.35))*Math.min(1,best.n/120)*(best.frac>0.6?1:best.frac/0.6):0;
+  if(!best||bestConf<0.25){const bo=buttonOnly(P,cands);if(bo){bo.edges=edges;bo.cands=cands;bo.dbg=[];return bo;}}
+  if(!best)return {ok:false,reason:'no house fit',edges,cands};
+  const G=best.G,Gi=inv3(G);const s0=scaleAt(G,0,0).smax;
+  // pin: the button hole (small ring -> almost no perspective bias), else model centre, else tee/center lines
+  let pinG={x:0,y:0},method='rings';
+  const btn=best.lab.filter(l=>l.r==='btn').map(l=>l.c).filter(c=>c.cov>=0.5&&isButton(P,c)).sort((a,b)=>b.g.a-a.g.a);
+  for(const b of btn){const g=apply(Gi,b.g.x,b.g.y);if(Math.hypot(g.x,g.y)<6){pinG={x:g.x,y:g.y};method='button';break;}}
+  let ln=null;
+  if(method!=='button'){ln=findLines(P,G,ridgePoints(P));if(ln&&ln.pin&&Math.hypot(ln.pin.x,ln.pin.y)<3){pinG=ln.pin;method='lines';}}
+  const pin=apply(G,pinG.x,pinG.y);
+  let conf=bestConf;if(best.nRings<2&&method!=='button')conf=Math.min(conf,0.45);if(best.nRings<2&&method==='button')conf=Math.min(conf,0.75);
+  const sigmaIn=method==='button'?0.3:method==='lines'?0.35:Math.max(0.4,(best.rms/s0)*3);
+  return {ok:conf>0.2,G,Gi,asg:best.asg,pin:{x:pin.x,y:pin.y},pinG,method,conf,sigmaIn,rms:best.rms,n:best.n,ca:best.ca,lines:ln,edges,cands,s0,
+    dbg:tries.map(t=>({asg:t.asg,rms:+t.rms.toFixed(2),frac:+(t.frac||0).toFixed(2),ca:+t.ca.toFixed(2),bands:t.bands.map(v=>+v.toFixed(2)),nR:t.nRings,score:+t.score.toFixed(3),G:t.G}))};
+}
+
+/* ---------------- stones ---------------- */
+function sampleS(P,x,y){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=P.W||y>=P.H)return -1;return P.Sb[y*P.W+x];}
+function stoneGeom(G,gx,gy){const {smax,smin,p}=scaleAt(G,gx,gy);const cphi=Math.sqrt(Math.max(0,1-(smin/smax)**2));
+  const v=smax*cphi;return {c:p,v,smax,low:1.8*v,top:4.0*v};}
+function scoreStone(P,G,gx,gy){const sg=stoneGeom(G,gx,gy);let sum=0,n=0;
+  for(let k=0;k<32;k++){const t=k/32*2*Math.PI,ux=Math.cos(t),uy=Math.sin(t);
+    const e=apply(G,gx+STONE_R*ux,gy+STONE_R*uy);const off=(e.y<sg.c.y)?sg.top:sg.low;
+    const pi=apply(G,gx+0.72*STONE_R*ux,gy+0.72*STONE_R*uy),po=apply(G,gx+1.3*STONE_R*ux,gy+1.3*STONE_R*uy);
+    const si=sampleS(P,pi.x,pi.y-off),so=sampleS(P,po.x,po.y-off);if(si<0||so<0)continue;n++;sum+=si*(1-so);}
+  return n>=20?sum/n:0;}
+function handleInfo(P,G,gx,gy){const sg=stoneGeom(G,gx,gy);const D=P.D;const hues=[];let tot=0;
+  for(let r=0.1;r<=0.6;r+=0.125)for(let k=0;k<24;k++){const t=k/24*2*Math.PI;const p=apply(G,gx+r*STONE_R*Math.cos(t),gy+r*STONE_R*Math.sin(t));
+    const x=Math.round(p.x),y=Math.round(p.y-sg.top*1.05);if(x<0||y<0||x>=P.W||y>=P.H)continue;tot++;const j=(y*P.W+x)*4;
+    const rr=D[j]/255,gg=D[j+1]/255,bb=D[j+2]/255,mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb),dd=mx-mn;if(mx<0.18||dd/mx<0.4)continue;
+    let h;if(mx===rr)h=((gg-bb)/dd+6)%6;else if(mx===gg)h=(bb-rr)/dd+2;else h=(rr-gg)/dd+4;hues.push(h*60);}
+  if(!tot)return {frac:0,hue:null};
+  let sx=0,sy=0;for(const h of hues){sx+=Math.cos(h*Math.PI/180);sy+=Math.sin(h*Math.PI/180);}
+  return {frac:hues.length/tot,hue:hues.length?((Math.atan2(sy,sx)*180/Math.PI)+360)%360:null};}
+function hueName(h){if(h==null)return 'Stone';if(h<22||h>=330)return 'Red';if(h<42)return 'Orange';if(h<72)return 'Yellow';if(h<170)return 'Green';if(h<260)return 'Blue';return 'Purple';}
+
+function refineStone(P,G,gx,gy,span,stepIn){let best={x:gx,y:gy,s:scoreStone(P,G,gx,gy)};
+  for(const [sp,st] of [[span,stepIn],[stepIn*1.2,stepIn/4]]){const cx=best.x,cy=best.y;
+    for(let dy=-sp;dy<=sp+1e-9;dy+=st)for(let dx=-sp;dx<=sp+1e-9;dx+=st){const s=scoreStone(P,G,cx+dx,cy+dy);if(s>best.s)best={x:cx+dx,y:cy+dy,s};}}
+  return best;}
+
+function autoStones(P,house){const G=house.G;const found=[];const cand=[];
+  for(let gy=-86;gy<=86;gy+=1.5)for(let gx=-86;gx<=86;gx+=1.5){if(gx*gx+gy*gy>86*86)continue;
+    const sg=stoneGeom(G,gx,gy);const mid=(sg.low+sg.top)/2;if(sampleS(P,sg.c.x,sg.c.y-mid)<0.6)continue;
+    const s=scoreStone(P,G,gx,gy);if(s>0.45)cand.push({x:gx,y:gy,s});}
+  cand.sort((a,b)=>b.s-a.s);
+  for(const c of cand){if(found.some(f=>Math.hypot(f.x-c.x,f.y-c.y)<10.5))continue;
+    const r=refineStone(P,G,c.x,c.y,1.5,0.5);if(found.some(f=>Math.hypot(f.x-r.x,f.y-r.y)<10.5))continue;
+    if(r.s<0.55)continue;const h=handleInfo(P,G,r.x,r.y);if(h.frac<0.1)continue;
+    found.push({x:r.x,y:r.y,score:r.s,hue:h.hue,handle:h.frac});
+    if(found.length>=16)break;}
+  return found;}
+
+function stoneAtTap(P,G,tx,ty){ // the tap usually lands on the stone top, which sits above its ice footprint
+  const Gi=inv3(G);const g0=apply(Gi,tx,ty);if(g0.w<=0)return null;const sg=stoneGeom(G,g0.x,g0.y);let best=null;
+  for(const f of [0,0.5,1.0]){const g=apply(Gi,tx,ty+f*sg.top);if(g.w<=0)continue;const r=refineStone(P,G,g.x,g.y,3,0.75);if(!best||r.s>best.s)best=r;}
+  if(!best||best.s<0.3)return null;const h=handleInfo(P,G,best.x,best.y);
+  return {x:best.x,y:best.y,score:best.s,hue:h.hue,handle:h.frac};}
+
+function labelTeams(stones){
+  const hs=stones.filter(s=>s.hue!=null);
+  stones.forEach(s=>s.label=hueName(s.hue));
+  // if two stones share a name but hues clearly form 2 clusters, keep names; fine for Red/Yellow sets
+  return stones;}
+
+function fallbackG(P){const s=(0.085*Math.min(P.W,P.H))/STONE_R;return [[s,0,P.W/2],[0,s,P.H/2],[0,0,1]];}
+
+root.SR={prep,solveHouse,autoStones,stoneAtTap,scoreStone,stoneGeom,labelTeams,hueName,apply,inv3,fitConic,conicGeom,GfromGeom,
+  colourAgree,lmLabeled,ASSIGN,RING_IN,STONE_R,fallbackG,scaleAt,findLines,ridgePoints,handleInfo};
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+(function(root){
+'use strict';
+const SR=root.SR;
+function ringPath(ctx,G,r,k){ctx.beginPath();for(let i=0;i<=96;i++){const t=i/96*2*Math.PI;const p=SR.apply(G,r*Math.cos(t),r*Math.sin(t));if(i)ctx.lineTo(p.x*k,p.y*k);else ctx.moveTo(p.x*k,p.y*k);}ctx.closePath();}
+function stonePath(ctx,G,gx,gy,k,lift){const off=lift===false?0:SR.stoneGeom(G,gx,gy).low;ctx.beginPath();for(let i=0;i<=64;i++){const t=i/64*2*Math.PI;const p=SR.apply(G,gx+SR.STONE_R*Math.cos(t),gy+SR.STONE_R*Math.sin(t));if(i)ctx.lineTo(p.x*k,(p.y-off)*k);else ctx.moveTo(p.x*k,(p.y-off)*k);}ctx.closePath();}
+const COLORS={Red:'#ff4040',Yellow:'#ffe14a',Orange:'#ff9a3c',Green:'#3fe06a',Blue:'#50a7ff',Purple:'#c48bff',Stone:'#d0d8e0'};
+/* k = display px per analysis px */
+function draw(ctx,st,k,opt){opt=opt||{};const lw=Math.max(2,2*k*(opt.lw||1));
+  const H=st.house;
+  if(opt.debug&&H&&H.edges){ctx.save();for(const e of H.edges){ctx.fillStyle=e.c?'rgba(0,120,255,.9)':'rgba(255,0,120,.9)';ctx.fillRect(e.x*k,e.y*k,Math.max(1,k),Math.max(1,k));}ctx.restore();}
+  if(st.G&&H&&H.ok!==false&&!st.noHouse){ctx.save();ctx.lineWidth=lw;ctx.setLineDash([8*k,6*k]);
+    for(const r of SR.RING_IN){ctx.strokeStyle='rgba(120,200,255,.95)';ringPath(ctx,st.G,r,k);ctx.stroke();}
+    ctx.setLineDash([]);
+    if(opt.debug&&H.lines&&H.lines.lines){ctx.strokeStyle='rgba(0,255,160,.9)';for(const l of H.lines.lines){const t=l.a/360*Math.PI;const dx=Math.cos(t),dy=Math.sin(t),nx=-Math.sin(t)*l.t,ny=Math.cos(t)*l.t;
+      const a=SR.apply(st.G,nx-dx*80,ny-dy*80),b=SR.apply(st.G,nx+dx*80,ny+dy*80);ctx.beginPath();ctx.moveTo(a.x*k,a.y*k);ctx.lineTo(b.x*k,b.y*k);ctx.stroke();}}
+    ctx.restore();}
+  // stones
+  for(const s of st.stones||[]){const col=COLORS[s.label]||'#fff';ctx.save();ctx.lineWidth=lw*1.5;ctx.strokeStyle=col;stonePath(ctx,st.G,s.x,s.y,k);ctx.stroke();
+    if(st.pinG&&s.edgePtG){const a=SR.apply(st.G,st.pinG.x,st.pinG.y),b=SR.apply(st.G,s.edgePtG.x,s.edgePtG.y);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(a.x*k,a.y*k);ctx.lineTo(b.x*k,b.y*k);ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x*k,b.y*k,lw*1.6,0,7);ctx.fill();}
+    if(s.tag){const c=SR.apply(st.G,s.x,s.y);const fs=Math.round(15*k*(opt.lw||1));ctx.font=`bold ${fs}px system-ui`;ctx.lineWidth=fs/4;ctx.strokeStyle='#000';ctx.fillStyle='#fff';
+      const sc=SR.scaleAt(st.G,s.x,s.y).smax;const tx=c.x*k+SR.STONE_R*sc*k+6*k,ty=c.y*k;ctx.strokeText(s.tag,tx,ty);ctx.fillText(s.tag,tx,ty);}
+    ctx.restore();}
+  if(st.pin){const p=st.pin;ctx.save();ctx.strokeStyle=st.pinMethod==='manual'?'#00ff7b':'#ffd23d';ctx.lineWidth=lw*1.3;const s=14*k*(opt.lw||1);
+    ctx.beginPath();ctx.moveTo(p.x*k-s,p.y*k);ctx.lineTo(p.x*k+s,p.y*k);ctx.moveTo(p.x*k,p.y*k-s);ctx.lineTo(p.x*k,p.y*k+s);ctx.stroke();
+    ctx.beginPath();ctx.arc(p.x*k,p.y*k,s*0.35,0,7);ctx.stroke();ctx.restore();}
+}
+root.SRDraw={draw,ringPath,stonePath,COLORS};
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+
+<script>
+'use strict';
+const ANALYSIS_MAX=1000, DISPLAY_MAX=1600, STRICT_K=1.5;
+const canvas=document.getElementById('cv'),ctx=canvas.getContext('2d');
+const wrapEl=document.getElementById('canvasWrap'),statusEl=document.getElementById('status'),resultsEl=document.getElementById('results');
+let img=null,P=null,house=null,G=null,stones=[],pin=null,pinG=null,pinMethod=null,mode='stone',ringPts=[],showRings=true,debug=false,session=0,k=1;
+let history=[];
+const view={scale:1,minScale:1,tx:0,ty:0};
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400);}
+function status(html,warn){statusEl.innerHTML=html;statusEl.classList.toggle('warn',!!warn);}
+
+/* ---------- load ---------- */
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();
+  im.onload=()=>{img=im;session++;URL.revokeObjectURL(url);load();};im.src=url;e.target.value='';};
+function load(){
+  const ds=Math.min(1,DISPLAY_MAX/Math.max(img.naturalWidth,img.naturalHeight));
+  canvas.width=Math.round(img.naturalWidth*ds);canvas.height=Math.round(img.naturalHeight*ds);
+  const as=Math.min(1,ANALYSIS_MAX/Math.max(img.naturalWidth,img.naturalHeight));
+  k=ds/as;
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);fitView();
+  $('busy').style.display='flex';
+  setTimeout(()=>{
+    const ac=document.createElement('canvas');ac.width=Math.round(img.naturalWidth*as);ac.height=Math.round(img.naturalHeight*as);
+    const ax=ac.getContext('2d',{willReadFrequently:true});ax.drawImage(img,0,0,ac.width,ac.height);
+    P=SR.prep(ax.getImageData(0,0,ac.width,ac.height));
+    house=SR.solveHouse(P);stones=[];history=[];ringPts=[];
+    if(house.ok){G=house.G;pin=house.pin;pinG=house.pinG;pinMethod=house.method;
+      stones=SR.autoStones(P,house);SR.labelTeams(stones);
+      const msg=house.method==='button'?'Pin locked on the button':house.method==='lines'?'Pin set from the tee and center lines':'Pin set from the ring fit';
+      const weak=house.conf<0.6;
+      status(`<b>${msg}</b>${weak?' — <b>check it</b>: the drawn rings should sit on the painted rings. Drag it in <b>Pin</b> mode or use <b>Ring</b> if not.':'.'} Found <b>${stones.length}</b> stone${stones.length===1?'':'s'} — double-tap to add a missed one or remove a wrong one.`,weak);
+    } else {G=SR.fallbackG(P);pin=null;pinG=null;pinMethod=null;
+      status('<b>Couldn’t read the rings in this photo.</b> Use <b>Ring</b> (tap 5+ points on the outer edge of the red 4-foot) or <b>Pin</b> to place the pin, then double-tap each stone. A wider shot that shows the button usually works.',true);}
+    $('busy').style.display='none';setMode('stone',true);redraw();document.body.dataset.done=session;
+  },30);
+}
+function fitView(){const cw=wrapEl.clientWidth,ch=Math.min(window.innerHeight*0.48,cw*canvas.height/canvas.width);wrapEl.style.height=ch+'px';
+  view.minScale=Math.min(cw/canvas.width,ch/canvas.height);view.scale=view.minScale;view.tx=(cw-canvas.width*view.scale)/2;view.ty=(ch-canvas.height*view.scale)/2;applyView();}
+function applyView(){canvas.style.transform=`translate(${view.tx}px,${view.ty}px) scale(${view.scale})`;}
+function clampPan(){const cw=wrapEl.clientWidth,ch=wrapEl.clientHeight,sw=canvas.width*view.scale,sh=canvas.height*view.scale;
+  view.tx=sw<=cw?(cw-sw)/2:Math.min(0,Math.max(cw-sw,view.tx));view.ty=sh<=ch?(ch-sh)/2:Math.min(0,Math.max(ch-sh,view.ty));}
+window.addEventListener('resize',()=>{if(img)fitView();});
+
+/* ---------- touch: pinch / pan / drag pin / double-tap ---------- */
+function evtToA(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*canvas.width/k,y:(e.clientY-r.top)/r.height*canvas.height/k};}
+const pointers=new Map();let pinchPrev=null,panPrev=null,moved=0,dragPin=false;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
+  if(pointers.size===1){panPrev={x:e.clientX,y:e.clientY};const a=evtToA(e);
+    if(mode==='pin'&&pin&&Math.hypot(a.x-pin.x,a.y-pin.y)<40/(view.scale*k)){dragPin=true;pushHistory();}}
+  else if(pointers.size===2){const p=[...pointers.values()];pinchPrev={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),cx:(p[0].x+p[1].x)/2,cy:(p[0].y+p[1].y)/2};panPrev=null;dragPin=false;}});
+canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;e.preventDefault();const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){const p=[...pointers.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),cx=(p[0].x+p[1].x)/2,cy=(p[0].y+p[1].y)/2;
+    if(!pinchPrev){pinchPrev={d,cx,cy};return;}const r=wrapEl.getBoundingClientRect(),ox=cx-r.left,oy=cy-r.top;
+    const ns=Math.min(view.minScale*12,Math.max(view.minScale,view.scale*d/(pinchPrev.d||d)));
+    view.tx=ox-(ox-view.tx)*(ns/view.scale);view.ty=oy-(oy-view.ty)*(ns/view.scale);view.scale=ns;view.tx+=cx-pinchPrev.cx;view.ty+=cy-pinchPrev.cy;
+    pinchPrev={d,cx,cy};clampPan();applyView();return;}
+  moved+=Math.hypot(e.clientX-prev.x,e.clientY-prev.y);
+  if(dragPin){const a=evtToA(e);setPin(a.x,a.y);redraw();return;}
+  if(panPrev&&view.scale<=view.minScale*1.02){window.scrollBy(0,panPrev.y-e.clientY);panPrev={x:e.clientX,y:e.clientY};return;}
+  if(panPrev){view.tx+=e.clientX-panPrev.x;view.ty+=e.clientY-panPrev.y;panPrev={x:e.clientX,y:e.clientY};clampPan();applyView();}},{passive:false});
+function endPointer(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(pointers.size<2)pinchPrev=null;if(!pointers.size){dragPin=false;panPrev=null;}}
+canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
+['gesturestart','gesturechange','gestureend'].forEach(ev=>{canvas.addEventListener(ev,e=>e.preventDefault());wrapEl.addEventListener(ev,e=>e.preventDefault());});
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+let lastT=0,lastX=0,lastY=0;
+canvas.addEventListener('pointerup',e=>{const t=Date.now();
+  if(t-lastT<300&&Math.hypot(e.clientX-lastX,e.clientY-lastY)<40&&moved<8){lastT=0;handleTap(evtToA(e));return;}
+  lastT=t;lastX=e.clientX;lastY=e.clientY;});
+
+function setPin(x,y){pin={x,y};const g=SR.apply(SR.inv3(G),x,y);pinG={x:g.x,y:g.y};pinMethod='manual';}
+function pushHistory(){history.push(JSON.stringify({stones,pin,pinG,pinMethod,G}));if(history.length>40)history.shift();}
+function handleTap(a){if(!P)return;
+  if(mode==='stone'){
+    // inside an existing stone? remove it
+    for(let i=0;i<stones.length;i++){const s=stones[i];const sg=SR.stoneGeom(G,s.x,s.y);const c=SR.apply(G,s.x,s.y);
+      const rpx=SR.STONE_R*sg.smax;if(Math.hypot(a.x-c.x,(a.y-(c.y-(sg.low+sg.top)/2)))<rpx*1.05){pushHistory();stones.splice(i,1);toast('Stone removed.');redraw();return;}}
+    const st=SR.stoneAtTap(P,G,a.x,a.y);
+    if(!st){toast('No stone found there — pinch in and double-tap the stone itself.');return;}
+    if(stones.some(s=>Math.hypot(s.x-st.x,s.y-st.y)<9)){toast('That stone is already marked.');return;}
+    pushHistory();st.label=SR.hueName(st.hue);stones.push(st);redraw();}
+  else if(mode==='pin'){pushHistory();setPin(a.x,a.y);redraw();}
+  else if(mode==='ring'){ringPts.push(a);updateRingBtn();redraw();}
+}
+function updateRingBtn(){const b=$('ringFit');b.style.display=mode==='ring'?'':'none';b.textContent=`Fit ring (${ringPts.length})`;b.disabled=ringPts.length<5;b.style.opacity=ringPts.length<5?.55:1;}
+$('ringFit').onclick=()=>{if(ringPts.length<5)return;const C=SR.fitConic(ringPts);const g=C&&SR.conicGeom(C);
+  if(!g){toast('Couldn’t fit that ring — spread the points around it.');return;}
+  pushHistory();G=SR.GfromGeom(g,g.a/24);house={ok:true,G,method:'manual-ring',conf:0.6,sigmaIn:0.6,manual:true};
+  pin={x:g.x,y:g.y};pinG={x:0,y:0};pinMethod='ring';ringPts=[];
+  stones=SR.autoStones(P,house);SR.labelTeams(stones);setMode('stone');
+  status(`<b>Pin set from your ring.</b> Found <b>${stones.length}</b> stone${stones.length===1?'':'s'} — double-tap to add or remove.`);redraw();};
+function setMode(m,quiet){mode=m;['Stone','Pin','Ring'].forEach(n=>$('mode'+n).classList.toggle('active',m===n.toLowerCase()));
+  if(m==='ring'){ringPts=[];if(!quiet)toast('Tap 5+ points spread along the OUTER edge of the red 4-foot ring.');}
+  if(m==='pin'&&!quiet)toast('Drag the pin, or double-tap where it belongs. Pinch in first for precision.');
+  updateRingBtn();redraw();}
+$('modeStone').onclick=()=>setMode('stone');$('modePin').onclick=()=>setMode('pin');$('modeRing').onclick=()=>setMode('ring');
+$('showRings').onclick=()=>{showRings=!showRings;$('showRings').classList.toggle('on',showRings);redraw();};
+$('debug').onclick=()=>{debug=!debug;$('debug').classList.toggle('on',debug);redraw();};
+$('undo').onclick=()=>{if(mode==='ring'&&ringPts.length){ringPts.pop();updateRingBtn();redraw();return;}const h=history.pop();if(!h)return;
+  const o=JSON.parse(h);stones=o.stones;pin=o.pin;pinG=o.pinG;pinMethod=o.pinMethod;G=o.G;redraw();};
+$('clear').onclick=()=>{pushHistory();stones=[];redraw();};
+
+/* ---------- measurement + call ---------- */
+function compute(){
+  const pinSig=pinMethod==='manual'?0.6:(house&&house.sigmaIn)||0.6;
+  const trusted=!!(house&&house.ok&&(house.conf>=0.5||pinMethod==='manual'||pinMethod==='ring'));
+  const rows=stones.map(s=>{if(!pinG)return {...s,edge:null};const d=Math.hypot(s.x-pinG.x,s.y-pinG.y);const edge=d-SR.STONE_R;
+    const loose=!trusted;const sig=Math.hypot(pinSig,0.25+0.9*(1-Math.min(1,s.score)),Math.max(0,edge)*(loose?0.12:0.03))*(loose?1.5:1);
+    const ep={x:s.x+(pinG.x-s.x)/(d||1)*SR.STONE_R,y:s.y+(pinG.y-s.y)/(d||1)*SR.STONE_R};
+    return {...s,edge,sig,edgePtG:ep,inHouse:edge<=72};});
+  const ranked=rows.filter(r=>r.edge!=null).sort((a,b)=>a.edge-b.edge);
+  let call=null;
+  if(ranked.length>=2){const a=ranked[0],b=ranked[1];const gap=b.edge-a.edge,comb=Math.hypot(a.sig,b.sig);
+    const sameTeam=a.label===b.label&&a.label!=='Stone';call={winner:a,gap,comb,confident:sameTeam||gap>STRICT_K*comb,sameTeam};}
+  else if(ranked.length===1)call={winner:ranked[0],solo:true};
+  return {rows,ranked,call,trusted};
+}
+function redraw(){if(!img)return;ctx.drawImage(img,0,0,canvas.width,canvas.height);const M=compute();
+  M.ranked.forEach((s,i)=>s.tag=`#${i+1} ${s.label}`+(s.edge!=null?` ${M.trusted?'':'≈'}${s.edge.toFixed(1)}in`:''));
+  const st={house:debug?house:(showRings?{ok:house&&house.ok}:null),G,pin,pinG,pinMethod,stones:M.rows.map(r=>{const t=M.ranked.find(x=>x===r);return {...r,tag:t?t.tag:r.label};})};
+  if(!showRings)st.noHouse=true;
+  if(!(house&&house.ok))st.noHouse=true;
+  SRDraw.draw(ctx,st,k,{debug,lw:1.2});
+  if(mode==='ring'&&ringPts.length){ctx.fillStyle='#9cc6ff';for(const p of ringPts){ctx.beginPath();ctx.arc(p.x*k,p.y*k,6*k,0,7);ctx.fill();}
+    if(ringPts.length>=5){const C=SR.fitConic(ringPts),g=C&&SR.conicGeom(C);if(g){ctx.strokeStyle='#9cc6ff';ctx.lineWidth=3*k;ctx.beginPath();ctx.ellipse(g.x*k,g.y*k,g.a*k,g.b*k,g.th,0,7);ctx.stroke();}}}
+  renderResults(M);}
+
+let flags={right:false,wrong:false};
+function renderResults(M){
+  if(typeof renderScorePanel==="function")renderScorePanel(M);
+  if(!stones.length){resultsEl.innerHTML='<div class="small" style="margin-top:12px">No stones marked yet.</div>';return;}
+  const badge=pin?`<span class="pinbadge ${pinMethod==='manual'?'manual':''}">pin: ${pinMethod}</span>`:'<span class="pinbadge manual">no pin</span>';
+  let h='';const c=M.call;
+  if(!pin)h+=`<div class="verdict">Set the pin to get a call. ${badge}</div>`;
+  else if(c&&c.solo)h+=`<div class="verdict"><span class="who ${c.winner.label}">${c.winner.label}</span> measured. ${badge}</div><div class="verdictsub">Add the other stones to compare.</div>`;
+  else if(c&&!M.trusted)h+=`<div class="verdict tooclose">${c.winner.label} looks closest — confirm with the measure. ${badge}</div><div class="verdictsub">This photo doesn’t show enough of the rings for a confident call. A wider shot showing the button and the 4-foot ring gives a real measurement.</div>`;
+  else if(c&&c.confident){h+=`<div class="verdict"><span class="who ${c.winner.label}">${c.winner.label}</span> is shot rock. ${badge}</div>`;
+    h+=`<div class="verdictsub">${c.sameTeam?`Top two are both ${c.winner.label}.`:`Ahead by ${c.gap.toFixed(1)} in — clear of the ±${c.comb.toFixed(1)} in uncertainty on this photo.`}</div>`;}
+  else if(c)h+=`<div class="verdict tooclose">Too close to call — use the measure. ${badge}</div><div class="verdictsub">Gap ${c.gap.toFixed(1)} in vs. ±${c.comb.toFixed(1)} in photo uncertainty.</div>`;
+  if(pin&&!M.trusted)h+=`<div class="verdictsub" style="color:#ffd9a0">Ring fit is low-confidence on this photo — distances are approximate (≈). Check the drawn rings sit on the paint.</div>`;
+  h+='<table><thead><tr><th>#</th><th>Stone</th><th>Edge to pin</th><th>In house</th><th>Fit</th></tr></thead><tbody>';
+  (M.ranked.length?M.ranked:M.rows).forEach((s,i)=>{const pct=Math.round(Math.min(1,s.score)*100),cc=pct>=75?'#2fe06a':pct>=55?'#ffd23d':'#ff7d7d';
+    h+=`<tr><td>${M.ranked.length?i+1:'–'}</td><td><span class="pill ${s.label}">${s.label}</span></td><td>${s.edge!=null?`${M.trusted?'':'≈'}${s.edge.toFixed(1)} in <span class="small">(${(s.edge*2.54).toFixed(0)} cm)</span>`:'<span class="small">need pin</span>'}</td><td>${s.edge==null?'':s.inHouse?'Yes':'<span class="small">No</span>'}</td><td class="conf"><span class="confbar"><i style="width:${pct}%;background:${cc}"></i></span>${pct}%</td></tr>`;});
+  h+='</tbody></table>';
+  h+=`<div class="logrow"><span class="glabel">Was this call right?</span><button id="fRight" class="flag ${flags.right?'on':''}">👍 Right</button><button id="fWrong" class="flag err ${flags.wrong?'on':''}">⚠️ Wrong</button><span class="spacer"></span><button id="saveRow">Save to log</button><button id="dlCsv">CSV</button><button id="dlPng">Image</button></div>`;
+  resultsEl.innerHTML=h;
+  $('fRight').onclick=()=>{flags={right:true,wrong:false};redraw();};$('fWrong').onclick=()=>{flags={right:false,wrong:true};redraw();};
+  $('saveRow').onclick=()=>saveRow(M);$('dlCsv').onclick=downloadCsv;$('dlPng').onclick=downloadPng;}
+
+/* ---------- log (V9: stored on the phone, with image) ---------- */
+const LOGDB={db:null,mem:[],
+  open(){return new Promise(res=>{try{const r=indexedDB.open('shotrock_log',1);r.onupgradeneeded=()=>r.result.createObjectStore('entries',{keyPath:'id'});
+    r.onsuccess=()=>{this.db=r.result;res();};r.onerror=()=>res();}catch(e){res();}});},
+  put(x){if(!this.db){this.mem=this.mem.filter(y=>y.id!==x.id).concat(x);return Promise.resolve(false);}
+    return new Promise(res=>{try{const t=this.db.transaction('entries','readwrite');t.objectStore('entries').put(x);t.oncomplete=()=>res(true);t.onerror=()=>res(false);}catch(e){this.mem.push(x);res(false);}});},
+  all(){if(!this.db)return Promise.resolve(this.mem.slice());return new Promise(res=>{try{const r=this.db.transaction('entries').objectStore('entries').getAll();r.onsuccess=()=>res((r.result||[]).sort((a,b)=>a.ts-b.ts));r.onerror=()=>res([]);}catch(e){res([]);}});},
+  del(id){if(!this.db){this.mem=this.mem.filter(y=>y.id!==id);return Promise.resolve();}return new Promise(res=>{try{const t=this.db.transaction('entries','readwrite');t.objectStore('entries').delete(id);t.oncomplete=res;t.onerror=res;}catch(e){res();}});}};
+let LOGCOUNT=0;
+function updateLogTab(){const b=$('tabLog');if(b)b.textContent=LOGCOUNT?`Log ${LOGCOUNT}`:'Log';}
+LOGDB.open().then(()=>LOGDB.all()).then(l=>{LOGCOUNT=l.length;updateLogTab();});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+function saveRow(M){const c=M.call;
+  const g=(typeof game!=='undefined'&&game)?game:null;
+  const entry={id:'m'+Date.now()+Math.random().toString(36).slice(2,6),ts:Date.now(),session,
+    call:c?(c.solo||c.confident?c.winner.label:'TOO CLOSE'):'',confident:c&&!c.solo?(c.confident?'yes':'no'):'',
+    gap:c&&c.gap!=null?+c.gap.toFixed(1):null,unc:c&&c.comb!=null?+c.comb.toFixed(1):null,pin:pinMethod||'none',
+    houseConf:house&&house.conf!=null?+house.conf.toFixed(2):null,trusted:!!M.trusted,
+    stones:M.ranked.map(s=>({c:s.label,in:s.edge!=null?+s.edge.toFixed(1):null,inHouse:!!s.inHouse})),
+    right:!!flags.right,wrong:!!flags.wrong,gameId:g?g.id:null,gameName:g&&g.teams?g.teams.map(t=>t.name).join(' vs '):'',img:snapshot(),synced:false};
+  LOGDB.put(entry).then(ok=>{LOGCOUNT++;updateLogTab();toast(ok?`Saved to phone (#${LOGCOUNT}).`:`Saved (#${LOGCOUNT}) — but this browser won't keep it. Export from the Log tab.`);});}
+const HEAD=['timestamp','call','confident','gap_in','uncertainty_in','pin_method','house_conf','stone1','stone1_in','stone2','stone2_in','stone3','stone3_in','stone4','stone4_in','user_right','user_wrong','game'];
+function logRow(e){const sl=i=>e.stones[i]?[e.stones[i].c,e.stones[i].in??'']:['',''];
+  return [new Date(e.ts).toISOString(),e.call,e.confident,e.gap??'',e.unc??'',e.pin,e.houseConf??'',...sl(0),...sl(1),...sl(2),...sl(3),e.right?'yes':'no',e.wrong?'yes':'no',e.gameName||''];}
+function stamp(){return new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');}
+async function shareOrDownload(files){
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);},i*350));}
+async function downloadCsv(){const l=await LOGDB.all();if(!l.length){toast('Log empty — press Save to log first.');return;}
+  const q=v=>{const s=String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  const txt=[HEAD.join(',')].concat(l.map(e=>logRow(e).map(q).join(','))).join('\n');
+  shareOrDownload([new File([txt],`shotrock_log_${stamp()}.csv`,{type:'text/csv'})]);}
+function downloadPng(){canvas.toBlob(b=>shareOrDownload([new File([b],`shotrock_${stamp()}.png`,{type:'image/png'})]),'image/png');}
+setMode('stone',true);
+</script>
+<script>
+/* ============================================================
+   Shot Rock V9 — game mode: score each end from a photo of the house,
+   keep the end photos, show baseball and club-board scoreboards.
+   Everything is stored on this phone (IndexedDB).
+   ============================================================ */
+'use strict';
+const TEAM_COLORS=['Red','Yellow','Blue','Green'];
+let game=null,scoringEnd=null,pending=null,pendingEdited=false,boardMode='baseball';
+try{boardMode=localStorage.getItem('sr_board')||'baseball';}catch(e){}
+
+/* ---------- storage ---------- */
+const DB={db:null,mem:new Map(),
+  open(){return new Promise(res=>{try{const r=indexedDB.open('shotrock',1);r.onupgradeneeded=()=>r.result.createObjectStore('games',{keyPath:'id'});
+    r.onsuccess=()=>{this.db=r.result;res();};r.onerror=()=>res();}catch(e){res();}});},
+  put(g){if(!this.db){this.mem.set(g.id,g);return Promise.resolve();}return new Promise(res=>{try{const t=this.db.transaction('games','readwrite');t.objectStore('games').put(g);t.oncomplete=res;t.onerror=res;}catch(e){this.mem.set(g.id,g);res();}});},
+  all(){if(!this.db)return Promise.resolve([...this.mem.values()]);return new Promise(res=>{try{const r=this.db.transaction('games').objectStore('games').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);}catch(e){res([]);}});},
+  del(id){if(!this.db){this.mem.delete(id);return Promise.resolve();}return new Promise(res=>{try{const t=this.db.transaction('games','readwrite');t.objectStore('games').delete(id);t.oncomplete=res;t.onerror=res;}catch(e){res();}});}};
+function saveGame(){if(!game)return;game.updated=Date.now();DB.put(game);try{localStorage.setItem('sr_current',game.id);}catch(e){}}
+
+/* ---------- game logic ---------- */
+function hammerFor(g,endNo){let h=g.hammer;for(const e of g.ends){if(e.n>=endNo)break;if(e.scorer!=null&&e.points>0)h=1-e.scorer;}return h;}
+function totals(g){const t=[0,0];for(const e of g.ends)if(e.scorer!=null)t[e.scorer]+=e.points;return t;}
+function nextEndNo(g){return g.ends.length?Math.max(...g.ends.map(e=>e.n))+1:1;}
+function gameOver(g){const n=g.ends.length,t=totals(g);return n>=g.numEnds&&t[0]!==t[1];}
+function teamIdx(label){return game?game.teams.findIndex(t=>t.color===label):-1;}
+function teamName(i){return game.teams[i].name;}
+
+function proposeScore(M){
+  if(!pin)return null;const flags=[];
+  for(const s of M.ranked){if(teamIdx(s.label)<0)flags.push(`One stone reads as ${s.label}, which isn't either team — remove it or check the team colors.`);
+    if(Math.abs(s.edge-72)<1.5)flags.push(`A ${s.label} stone is right at the 12-foot (${s.edge.toFixed(1)} in) — check whether it's biting.`);}
+  const inH=M.ranked.filter(s=>s.edge<=72&&teamIdx(s.label)>=0);
+  if(!M.trusted)flags.push('The ring fit is low-confidence on this photo — check the count yourself.');
+  if(!inH.length)return {scorer:null,points:0,flags};
+  const sc=teamIdx(inH[0].label);let pts=0;for(const s of inH){if(teamIdx(s.label)===sc)pts++;else break;}
+  const opp=inH.find(s=>teamIdx(s.label)!==sc),last=inH[pts-1];
+  if(opp&&opp.edge-last.edge<STRICT_K*Math.hypot(opp.sig,last.sig))flags.push(`Point ${pts} is within the photo's margin of the nearest ${opp.label} — measure it.`);
+  if(!opp&&pts<M.ranked.filter(s=>teamIdx(s.label)===sc).length)flags.push('Some stones are outside the house and were not counted.');
+  return {scorer:sc,points:pts,flags};}
+
+/* ---------- scoring panel (shown on the Measure screen while scoring an end) ---------- */
+function renderScorePanel(M){const el=$('scorePanel');
+  if(!game||scoringEnd==null){el.hidden=true;return;}el.hidden=false;
+  if(!img){el.innerHTML=`<div class="sp"><div class="spHead">Scoring end ${scoringEnd}</div><div class="small">Take a photo of the whole house after the last stone stops. Make sure every stone near the 12-foot is in the frame.</div><div class="spBtns"><button id="spBlankNoPhoto">Blank end (no photo)</button><button id="spCancel">Cancel</button></div></div>`;
+    $('spBlankNoPhoto').onclick=()=>{pending={scorer:null,points:0,flags:[]};commitEnd(false);};$('spCancel').onclick=cancelScoring;return;}
+  const auto=proposeScore(M);
+  if(!pendingEdited)pending=auto?{scorer:auto.scorer,points:auto.points}:{scorer:null,points:0};
+  const flags=(auto&&auto.flags)||['Set the pin first (Pin or Ring mode).'];
+  const who=pending.scorer==null?'Blank end':`${teamName(pending.scorer)} scores ${pending.points}`;
+  const tb=i=>`<button class="tbtn ${pending.scorer===i?'sel':''}" data-t="${i}"><span class="dot ${game.teams[i].color}"></span>${esc(teamName(i))}</button>`;
+  el.innerHTML=`<div class="sp"><div class="spHead">End ${scoringEnd}: <b>${esc(who)}</b>${pendingEdited?' <span class="small">(edited)</span>':''}</div>
+    ${flags.length?`<ul class="flags">${[...new Set(flags)].map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:'<div class="small">No close calls on this photo.</div>'}
+    <div class="spRow">${tb(0)}${tb(1)}<button class="tbtn ${pending.scorer==null?'sel':''}" data-t="blank">Blank</button></div>
+    <div class="spRow"><span class="small">Points</span><button id="pMinus" ${pending.scorer==null?'disabled':''}>−</button><span class="pts">${pending.points}</span><button id="pPlus" ${pending.scorer==null?'disabled':''}>+</button></div>
+    <div class="spBtns"><button id="spConfirm" class="primary">Confirm end ${scoringEnd}</button><button id="spCancel">Cancel</button></div></div>`;
+  el.querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>{pendingEdited=true;const t=b.dataset.t;if(t==='blank')pending={scorer:null,points:0};else{pending.scorer=+t;if(!pending.points)pending.points=1;}renderScorePanel(M);});
+  $('pMinus').onclick=()=>{pendingEdited=true;pending.points=Math.max(1,pending.points-1);renderScorePanel(M);};
+  $('pPlus').onclick=()=>{pendingEdited=true;pending.points=Math.min(8,pending.points+1);renderScorePanel(M);};
+  $('spConfirm').onclick=()=>commitEnd(true,auto);$('spCancel').onclick=cancelScoring;}
+
+function snapshot(){const s=Math.min(1,1100/Math.max(canvas.width,canvas.height));const c=document.createElement('canvas');c.width=Math.round(canvas.width*s);c.height=Math.round(canvas.height*s);
+  c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.72);}
+function commitEnd(withPhoto,auto){
+  const M=withPhoto?compute():null;
+  const end={n:scoringEnd,scorer:pending.scorer,points:pending.scorer==null?0:pending.points,ts:Date.now(),
+    auto:auto?{scorer:auto.scorer,points:auto.points}:null,edited:pendingEdited,img:withPhoto?snapshot():null,
+    stones:M?M.ranked.map(s=>({c:s.label,in:+s.edge.toFixed(1)})):[],pin:pinMethod||null};
+  game.ends=game.ends.filter(e=>e.n!==end.n).concat(end).sort((a,b)=>a.n-b.n);saveGame();
+  toast(end.scorer==null?`End ${end.n}: blank.`:`End ${end.n}: ${teamName(end.scorer)} ${end.points}.`);
+  scoringEnd=null;pending=null;pendingEdited=false;showView('game');}
+function cancelScoring(){scoringEnd=null;pending=null;pendingEdited=false;$('scorePanel').hidden=true;showView('game');}
+function startScoring(n){scoringEnd=n;pending=null;pendingEdited=false;resetMeasure();showView('measure');
+  status(`<b>Scoring end ${n}.</b> Take a photo of the whole house.`);renderScorePanel(null);}
+function resetMeasure(){img=null;P=null;house=null;stones=[];pin=null;pinG=null;pinMethod=null;canvas.width=canvas.width;resultsEl.innerHTML='';}
+
+/* ---------- game screen ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function showView(v){$('measureView').hidden=v!=='measure';$('gameView').hidden=v!=='game';$('logView').hidden=v!=='log';
+  $('tabMeasure').classList.toggle('active',v==='measure');$('tabGame').classList.toggle('active',v==='game');$('tabLog').classList.toggle('active',v==='log');
+  if(v==='game')renderGame();else if(v==='log')renderLog();else{if(img)fitView();}window.scrollTo(0,0);}
+$('tabMeasure').onclick=()=>showView('measure');$('tabGame').onclick=()=>showView('game');$('tabLog').onclick=()=>showView('log');
+
+/* ---------- log view: saved measurements, backup, images ---------- */
+function dataUrlToFile(d,name){const [h,b]=d.split(',');const mime=(h.match(/:(.*?);/)||[])[1]||'image/jpeg';const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],name,{type:mime});}
+function fileTime(ts){return new Date(ts).toISOString().slice(0,19).replace(/[:T]/g,'-');}
+async function renderLog(){const el=$('logView');const l=await LOGDB.all();const games=await DB.all();
+  const endImgs=games.reduce((n,g)=>n+(g.ends||[]).filter(e=>e.img).length,0);const nImgs=l.filter(e=>e.img).length+endImgs;
+  let h=`<div class="card"><h2>On this phone</h2><div>${l.length} saved measurement${l.length===1?'':'s'} · ${games.length} game${games.length===1?'':'s'} · ${nImgs} image${nImgs===1?'':'s'}</div>
+    <button id="lgImgs" class="big primary">Save all images to Photos</button>
+    <button id="lgExport" class="big">Export backup</button>
+    <label class="file big" style="font-size:15px;padding:16px;background:var(--btn);border-color:var(--btnline);color:#cdd9e5">Import backup<input id="lgImport" type="file" accept=".json,application/json"></label>
+    <button id="lgCsv" class="big">CSV of measurements</button>
+    <div class="small">Use Export → Import to move everything between Safari and the Home Screen app — they keep separate storage.</div></div>`;
+  h+=`<div class="card"><h2>Saved measurements</h2>`;
+  if(!l.length)h+=`<div class="small">Nothing yet. Tap “Save to log” on the Measure tab.</div>`;
+  else h+=`<div class="logList">${l.slice().reverse().map(e=>`<div class="endCard">${e.img?`<img src="${e.img}" data-lg="${e.id}" alt="Saved house photo">`:'<div class="noimg">no photo</div>'}
+      <div class="endInfo"><b>${esc(e.call||'—')}${e.call&&e.call!=='TOO CLOSE'?' shot':''}</b><span class="small">${new Date(e.ts).toLocaleString()}${e.gameName?' · '+esc(e.gameName):''}</span>
+      <span class="small">${e.stones.slice(0,4).map((s,i)=>`#${i+1} ${s.c} ${s.in??'?'} in`).join(' · ')}</span>
+      <span class="small">${e.right?'👍 Right':e.wrong?'⚠️ Wrong':''}</span>
+      <button class="linkish" data-del="${e.id}">Delete</button></div></div>`).join('')}</div>`;
+  h+=`</div>`;el.innerHTML=h;
+  $('lgCsv').onclick=downloadCsv;
+  $('lgImgs').onclick=async()=>{const files=[];l.forEach(e=>{if(e.img)files.push(dataUrlToFile(e.img,`shotrock_${fileTime(e.ts)}.jpg`));});
+    games.forEach(g=>(g.ends||[]).forEach(e=>{if(e.img)files.push(dataUrlToFile(e.img,`shotrock_${((g.teams||[]).map(t=>t.name).join('_vs_')||'game').replace(/[^\w-]+/g,'_')}_end${e.n}.jpg`));}));
+    if(!files.length){toast('No images saved yet.');return;}toast(`Opening ${files.length} image${files.length===1?'':'s'} — choose “Save Images”.`);shareOrDownload(files);};
+  $('lgExport').onclick=()=>{const data=JSON.stringify({app:'shotrock',v:9,exported:new Date().toISOString(),games,log:l});
+    shareOrDownload([new File([data],`shotrock_backup_${stamp()}.json`,{type:'application/json'})]);};
+  $('lgImport').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+    try{const d=JSON.parse(await f.text());if(d.app!=='shotrock')throw 0;let n=0,m=0;
+      for(const g of d.games||[]){await DB.put(g);n++;}for(const e of d.log||[]){await LOGDB.put(e);m++;}
+      LOGCOUNT=(await LOGDB.all()).length;updateLogTab();toast(`Imported ${m} measurement${m===1?'':'s'} and ${n} game${n===1?'':'s'}.`);renderLog();}
+    catch(e){toast('That file isn’t a Shot Rock backup.');}};
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this saved measurement?'))return;await LOGDB.del(b.dataset.del);LOGCOUNT=Math.max(0,LOGCOUNT-1);updateLogTab();renderLog();});
+  el.querySelectorAll('[data-lg]').forEach(im=>im.onclick=()=>{const v=$('viewer');v.innerHTML=`<div class="vbox"><div class="vhead"><b>Saved measurement</b><button id="vClose">Close</button></div><img src="${im.src}" alt="Saved house photo"></div>`;v.hidden=false;$('vClose').onclick=()=>{v.hidden=true;};v.onclick=x=>{if(x.target===v)v.hidden=true;};});}
+
+function setupHTML(){const opt=sel=>TEAM_COLORS.map(c=>`<option ${c===sel?'selected':''}>${c}</option>`).join('');
+  return `<div class="card"><h2>New game</h2>
+  <div class="formRow"><label for="t0n">Team 1</label><input id="t0n" value="Red team" maxlength="24"><select id="t0c" aria-label="Team 1 handle color">${opt('Red')}</select></div>
+  <div class="formRow"><label for="t1n">Team 2</label><input id="t1n" value="Yellow team" maxlength="24"><select id="t1c" aria-label="Team 2 handle color">${opt('Yellow')}</select></div>
+  <div class="formRow"><label for="nEnds">Ends</label><select id="nEnds"><option>4</option><option>6</option><option selected>8</option><option>10</option></select></div>
+  <div class="formRow"><label for="hamStart">Hammer, end 1</label><select id="hamStart"><option value="0">Team 1</option><option value="1" selected>Team 2</option></select></div>
+  <div class="spBtns"><button id="startGame" class="primary">Start game</button></div></div>`;}
+
+function baseballHTML(g){const cols=Math.max(g.numEnds,nextEndNo(g)-1),t=totals(g);let h='<div class="boardWrap"><table class="board"><thead><tr><th></th>';
+  for(let i=1;i<=cols;i++)h+=`<th>${i}</th>`;h+='<th class="tot">T</th></tr></thead><tbody>';
+  for(const ti of [0,1]){h+=`<tr><td class="tn"><span class="dot ${g.teams[ti].color}"></span>${esc(g.teams[ti].name)}</td>`;
+    for(let i=1;i<=cols;i++){const e=g.ends.find(x=>x.n===i);const ham=hammerFor(g,i)===ti&&(e||i===nextEndNo(g));
+      const v=e?(e.scorer===ti?e.points:(e.scorer==null?'0':'0')):'';h+=`<td class="${e&&e.scorer===ti?'sc':''}">${v}${ham?'<i class="ham" title="hammer"></i>':''}</td>`;}
+    h+=`<td class="tot">${t[ti]}</td></tr>`;}
+  return h+'</tbody></table></div><div class="small legend"><i class="ham"></i> = hammer that end</div>';}
+
+function clubHTML(g){const t=totals(g);const n=Math.max(12,Math.max(t[0],t[1])+3);const rows=[{},{}];const run=[0,0];const blanks=[];
+  for(const e of g.ends){if(e.scorer==null){blanks.push(e.n);continue;}run[e.scorer]+=e.points;rows[e.scorer][run[e.scorer]]=e.n;}
+  let h='<div class="boardWrap"><table class="board club"><tbody>';
+  const row=ti=>{let r=`<tr><td class="tn"><span class="dot ${g.teams[ti].color}"></span>${esc(g.teams[ti].name)}</td>`;for(let i=1;i<=n;i++)r+=`<td class="${rows[ti][i]?'end':''}">${rows[ti][i]||''}</td>`;return r+'</tr>';};
+  h+=row(0)+'<tr class="nums"><td class="tn small">score</td>';for(let i=1;i<=n;i++)h+=`<td>${i}</td>`;h+='</tr>'+row(1);
+  return h+`</tbody></table></div><div class="small legend">End numbers hang at each team's running score.${blanks.length?` Blank ends: ${blanks.join(', ')}.`:''}</div>`;}
+
+function renderGame(){const el=$('gameView');
+  if(!game){DB.all().then(list=>{list.sort((a,b)=>b.updated-a.updated);
+      el.innerHTML=setupHTML()+(list.length?`<div class="card"><h2>Past games</h2>${list.map(g=>{const t=totals(g);return `<div class="pastRow"><button class="linkish" data-open="${g.id}">${esc(g.teams[0].name)} ${t[0]} – ${t[1]} ${esc(g.teams[1].name)}</button><span class="small">${new Date(g.created).toLocaleDateString()} · ${g.ends.length} ends</span></div>`;}).join('')}</div>`:'');
+      $('startGame').onclick=()=>{const c0=$('t0c').value,c1=$('t1c').value;if(c0===c1){toast('Pick two different handle colors.');return;}
+        game={id:'g'+Date.now(),created:Date.now(),updated:Date.now(),teams:[{name:$('t0n').value.trim()||'Team 1',color:c0},{name:$('t1n').value.trim()||'Team 2',color:c1}],
+          numEnds:+$('nEnds').value,hammer:+$('hamStart').value,ends:[]};saveGame();renderGame();};
+      el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{game=list.find(g=>g.id===b.dataset.open);try{localStorage.setItem('sr_current',game.id);}catch(e){}renderGame();});});return;}
+  const t=totals(game),next=nextEndNo(game),over=gameOver(game),tied=t[0]===t[1];
+  const ham=hammerFor(game,next);
+  let h=`<div class="card"><div class="scoreLine"><div class="team"><span class="dot ${game.teams[0].color}"></span>${esc(game.teams[0].name)}<b>${t[0]}</b></div><div class="team"><span class="dot ${game.teams[1].color}"></span>${esc(game.teams[1].name)}<b>${t[1]}</b></div></div>
+    <div class="small">${over?`Final — <b>${esc(teamName(t[0]>t[1]?0:1))}</b> wins.`:`${next>game.numEnds?'Extra end':'End '+next+' of '+game.numEnds} · hammer: <b>${esc(teamName(ham))}</b>`}</div>
+    <div class="spBtns">${over?'':`<button id="scoreNext" class="primary">Score end ${next}</button>`}${!over&&next>game.numEnds&&!tied?'':''}<button id="newGame">New game</button></div>
+    ${next>game.numEnds&&tied&&game.ends.length>=game.numEnds?'<div class="small">Tied after regulation — score the extra end.</div>':''}</div>`;
+  h+=`<div class="card"><div class="seg2"><button id="bmBase" class="${boardMode==='baseball'?'active':''}">Baseball</button><button id="bmClub" class="${boardMode==='club'?'active':''}">Club board</button></div>${boardMode==='baseball'?baseballHTML(game):clubHTML(game)}</div>`;
+  if(game.ends.length){h+='<div class="card"><h2>Ends</h2><div class="ends">';
+    for(const e of [...game.ends].reverse()){h+=`<div class="endCard">${e.img?`<img src="${e.img}" alt="House at the end of end ${e.n}" data-big="${e.n}">`:'<div class="noimg">No photo</div>'}
+      <div class="endInfo"><div><b>End ${e.n}</b> — ${e.scorer==null?'Blank':`${esc(teamName(e.scorer))} ${e.points}`}</div>${e.edited&&e.auto?`<div class="small">Photo said ${e.auto.scorer==null?'blank':esc(teamName(e.auto.scorer))+' '+e.auto.points}; you changed it.</div>`:''}
+      <div class="small">Hammer: ${esc(teamName(hammerFor(game,e.n)))}</div><button class="linkish" data-rescore="${e.n}">Re-score</button></div></div>`;}
+    h+='</div></div>';}
+  h+=`<div class="card confirmDel" id="confirmNew" hidden><div>Start a new game? This one stays under Past games.</div><div class="spBtns"><button id="yesNew" class="primary">Start new game</button><button id="noNew">Keep playing</button></div></div>`;
+  el.innerHTML=h;
+  if($('scoreNext'))$('scoreNext').onclick=()=>startScoring(next);
+  $('newGame').onclick=()=>{$('confirmNew').hidden=false;$('confirmNew').scrollIntoView({behavior:'smooth'});};
+  $('yesNew').onclick=()=>{game=null;try{localStorage.removeItem('sr_current');}catch(e){}renderGame();};$('noNew').onclick=()=>{$('confirmNew').hidden=true;};
+  $('bmBase').onclick=()=>{boardMode='baseball';try{localStorage.setItem('sr_board',boardMode);}catch(e){}renderGame();};
+  $('bmClub').onclick=()=>{boardMode='club';try{localStorage.setItem('sr_board',boardMode);}catch(e){}renderGame();};
+  el.querySelectorAll('[data-rescore]').forEach(b=>b.onclick=()=>startScoring(+b.dataset.rescore));
+  el.querySelectorAll('[data-big]').forEach(im=>im.onclick=()=>openViewer(+im.dataset.big));}
+
+function openViewer(n){const e=game.ends.find(x=>x.n===n);if(!e||!e.img)return;const v=$('viewer');
+  v.innerHTML=`<div class="vbox"><div class="vhead"><b>End ${e.n}</b> · ${e.scorer==null?'Blank':esc(teamName(e.scorer))+' '+e.points}<button id="vClose">Close</button></div><img src="${e.img}" alt="House at the end of end ${e.n}">
+    ${e.stones.length?`<div class="small">${e.stones.map((s,i)=>`#${i+1} ${s.c} ${s.in} in`).join(' · ')}</div>`:''}</div>`;
+  v.hidden=false;$('vClose').onclick=()=>{v.hidden=true;};v.onclick=ev=>{if(ev.target===v)v.hidden=true;};}
+
+/* ---------- boot ---------- */
+DB.open().then(()=>DB.all()).then(list=>{let id=null;try{id=localStorage.getItem('sr_current');}catch(e){}
+  game=list.find(g=>g.id===id)||null;if(game)showView('game');});
+
+</script>
+</body>
+</html>
